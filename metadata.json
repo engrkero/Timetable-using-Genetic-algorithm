@@ -1,0 +1,5 @@
+{
+  "name": "SchedulerGenius",
+  "description": "A Genetic Algorithm-based lecture timetable generator with role-based access for Admins, Lecturers, and Students.",
+  "requestFramePermissions": []
+}
