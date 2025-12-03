@@ -3,7 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { AppState, Course, GaConfig, RoomType, Snapshot, Room, Lecturer } from '../types';
 import { db } from '../services/mockDb';
 import { LEVELS } from '../constants';
-import { Plus, Trash2, Play, Activity, AlertTriangle, CheckCircle, Cpu, Settings, Save, Archive, Clock, RotateCcw, Ban, User as UserIcon, Monitor, Upload, FileText, Pencil, X, AlertCircle, Building, flask } from 'lucide-react';
+import { Plus, Trash2, Play, Activity, AlertTriangle, CheckCircle, Cpu, Settings, Save, Archive, Clock, RotateCcw, Ban, User as UserIcon, Monitor, Upload, FileText, Pencil, X, AlertCircle, Building, FlaskConical } from 'lucide-react';
 
 interface Props {
   data: AppState;
@@ -655,7 +655,7 @@ export const DataManager: React.FC<Props> = ({ data, onRefresh, onGenerate }) =>
                                             <span>{course.durationHours}h</span>
                                             <span>•</span>
                                             <span className="font-mono">{data.lecturers.find(l => l.id === course.lecturerId)?.name}</span>
-                                            {course.type === 'LAB' && <span className="text-purple-600 font-bold">• Practical</span>}
+                                            {course.type === 'LAB' && <span className="text-purple-600 font-bold flex items-center gap-1"><FlaskConical size={10} /> Practical</span>}
                                         </div>
                                     </div>
                                 </div>

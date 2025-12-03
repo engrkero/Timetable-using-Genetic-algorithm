@@ -16,6 +16,7 @@ const INITIAL_LECTURERS: Lecturer[] = [
   { id: 'l2', name: 'Prof. Johnson', unavailableSlotIds: [] },
   { id: 'l3', name: 'Dr. Emily Davis', unavailableSlotIds: [] },
   { id: 'l4', name: 'Mr. Brown', unavailableSlotIds: [] },
+  { id: 'l5', name: 'Dr. Alan Turing', unavailableSlotIds: [] },
 ];
 
 const INITIAL_COURSES: Course[] = [
@@ -27,6 +28,8 @@ const INITIAL_COURSES: Course[] = [
   { id: 'c6', code: 'CS301', title: 'Operating Systems', level: '300', semester: '1', departments: ['CS'], lecturerId: 'l4', durationHours: 2, type: 'LAB' },
   { id: 'c7', code: 'CS302', title: 'Artificial Intelligence', level: '300', semester: '2', departments: ['CS'], lecturerId: 'l3', durationHours: 1, type: 'LECTURE_HALL' },
   { id: 'c8', code: 'ENG101', title: 'Communication', level: '100', semester: '1', departments: ['CS', 'ENG'], lecturerId: 'l2', durationHours: 1, type: 'LECTURE_HALL' },
+  { id: 'c9', code: 'PHY501', title: 'Quantum Mechanics', level: '500', semester: '1', departments: ['PHY'], lecturerId: 'l5', durationHours: 2, type: 'LECTURE_HALL' },
+  { id: 'c10', code: 'CS600', title: 'Thesis Project', level: '600', semester: '2', departments: ['CS'], lecturerId: 'l1', durationHours: 3, type: 'LAB' },
 ];
 
 const DEFAULT_GA_CONFIG: GaConfig = {
