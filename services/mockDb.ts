@@ -9,6 +9,8 @@ const INITIAL_ROOMS: Room[] = [
   { id: 'r3', name: 'Computer Lab 1', capacity: 30, type: 'LAB', unavailableSlotIds: [] },
   { id: 'r4', name: 'Seminar Room', capacity: 25, type: 'LECTURE_HALL', unavailableSlotIds: [] },
   { id: 'r5', name: 'Physics Lab', capacity: 30, type: 'LAB', unavailableSlotIds: [] },
+  { id: 'r6', name: 'Engineering Workshop', capacity: 60, type: 'LAB', unavailableSlotIds: [] },
+  { id: 'r7', name: 'Main Auditorium', capacity: 200, type: 'LECTURE_HALL', unavailableSlotIds: [] },
 ];
 
 const INITIAL_LECTURERS: Lecturer[] = [
@@ -17,19 +19,36 @@ const INITIAL_LECTURERS: Lecturer[] = [
   { id: 'l3', name: 'Dr. Emily Davis', unavailableSlotIds: [] },
   { id: 'l4', name: 'Mr. Brown', unavailableSlotIds: [] },
   { id: 'l5', name: 'Dr. Alan Turing', unavailableSlotIds: [] },
+  { id: 'l6', name: 'Prof. Curie', unavailableSlotIds: [] },
+  { id: 'l7', name: 'Dr. Feynman', unavailableSlotIds: [] },
 ];
 
 const INITIAL_COURSES: Course[] = [
+  // Year 1
   { id: 'c1', code: 'CS101', title: 'Intro to CS', level: '100', semester: '1', departments: ['CS'], lecturerId: 'l1', durationHours: 2, type: 'LECTURE_HALL' },
   { id: 'c2', code: 'CS102', title: 'Programming I', level: '100', semester: '1', departments: ['CS'], lecturerId: 'l4', durationHours: 2, type: 'LAB' },
   { id: 'c3', code: 'MATH101', title: 'Calculus I', level: '100', semester: '1', departments: ['CS', 'MATH', 'ENG'], lecturerId: 'l2', durationHours: 1, type: 'LECTURE_HALL' },
+  { id: 'c8', code: 'ENG101', title: 'Communication', level: '100', semester: '1', departments: ['CS', 'ENG'], lecturerId: 'l2', durationHours: 1, type: 'LECTURE_HALL' },
+  
+  // Year 2
   { id: 'c4', code: 'CS201', title: 'Data Structures', level: '200', semester: '1', departments: ['CS'], lecturerId: 'l1', durationHours: 1, type: 'LECTURE_HALL' },
   { id: 'c5', code: 'CS202', title: 'Algorithms', level: '200', semester: '2', departments: ['CS'], lecturerId: 'l3', durationHours: 1, type: 'LECTURE_HALL' },
+  
+  // Year 3
   { id: 'c6', code: 'CS301', title: 'Operating Systems', level: '300', semester: '1', departments: ['CS'], lecturerId: 'l4', durationHours: 2, type: 'LAB' },
   { id: 'c7', code: 'CS302', title: 'Artificial Intelligence', level: '300', semester: '2', departments: ['CS'], lecturerId: 'l3', durationHours: 1, type: 'LECTURE_HALL' },
-  { id: 'c8', code: 'ENG101', title: 'Communication', level: '100', semester: '1', departments: ['CS', 'ENG'], lecturerId: 'l2', durationHours: 1, type: 'LECTURE_HALL' },
-  { id: 'c9', code: 'PHY501', title: 'Quantum Mechanics', level: '500', semester: '1', departments: ['PHY'], lecturerId: 'l5', durationHours: 2, type: 'LECTURE_HALL' },
-  { id: 'c10', code: 'CS600', title: 'Thesis Project', level: '600', semester: '2', departments: ['CS'], lecturerId: 'l1', durationHours: 3, type: 'LAB' },
+  
+  // Year 4
+  { id: 'c11', code: 'CS401', title: 'Software Engineering', level: '400', semester: '1', departments: ['CS'], lecturerId: 'l1', durationHours: 2, type: 'LECTURE_HALL' },
+  { id: 'c12', code: 'CS402', title: 'Final Year Project I', level: '400', semester: '1', departments: ['CS'], lecturerId: 'l5', durationHours: 3, type: 'LAB' },
+
+  // Year 5
+  { id: 'c9', code: 'PHY501', title: 'Quantum Mechanics', level: '500', semester: '1', departments: ['PHY'], lecturerId: 'l7', durationHours: 2, type: 'LECTURE_HALL' },
+  { id: 'c13', code: 'ENG502', title: 'Advanced Robotics', level: '500', semester: '1', departments: ['ENG'], lecturerId: 'l6', durationHours: 2, type: 'LAB' },
+
+  // Year 6 (e.g., Med or Architecture)
+  { id: 'c10', code: 'MED601', title: 'Clinical Rotation', level: '600', semester: '1', departments: ['MED'], lecturerId: 'l6', durationHours: 3, type: 'LAB' },
+  { id: 'c14', code: 'MED602', title: 'Advanced Surgery', level: '600', semester: '2', departments: ['MED'], lecturerId: 'l7', durationHours: 2, type: 'LECTURE_HALL' },
 ];
 
 const DEFAULT_GA_CONFIG: GaConfig = {
@@ -40,7 +59,7 @@ const DEFAULT_GA_CONFIG: GaConfig = {
 };
 
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
-const HOURS = ['09:00', '10:00', '11:00', '13:00', '14:00', '15:00', '16:00'];
+const HOURS = ['08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00'];
 
 const generateTimeSlots = (): TimeSlot[] => {
   const slots: TimeSlot[] = [];
@@ -49,7 +68,7 @@ const generateTimeSlots = (): TimeSlot[] => {
     HOURS.forEach(startTime => {
       const startHour = parseInt(startTime.split(':')[0]);
       const endHour = startHour + 1;
-      const endTime = `${endHour}:00`;
+      const endTime = `${endHour.toString().padStart(2, '0')}:00`;
       slots.push({
         id: `t${idCounter++}`,
         day,
@@ -80,6 +99,8 @@ class MockDB {
       this.state.lecturers.forEach(l => { if (!l.unavailableSlotIds) l.unavailableSlotIds = []; });
       this.state.courses.forEach(c => { if (!c.departments) c.departments = ['CS']; if (!c.semester) c.semester = '1'; });
       if (!this.state.definedDepartments) this.state.definedDepartments = INITIAL_DEPARTMENTS_CONST;
+      if (!this.state.activeSession) this.state.activeSession = "2023/2024";
+      if (!this.state.activeSemester) this.state.activeSemester = "1";
       if (!this.state.gaConfig) {
         this.state.gaConfig = DEFAULT_GA_CONFIG;
       }
@@ -90,6 +111,8 @@ class MockDB {
         lecturers: INITIAL_LECTURERS,
         timeSlots: INITIAL_SLOTS,
         definedDepartments: INITIAL_DEPARTMENTS_CONST,
+        activeSession: "2023/2024",
+        activeSemester: "1",
         generatedSchedule: null,
         isGenerating: false,
         generationProgress: 0,
@@ -119,6 +142,8 @@ class MockDB {
       lecturers: this.state.lecturers,
       timeSlots: this.state.timeSlots,
       definedDepartments: this.state.definedDepartments,
+      activeSession: this.state.activeSession,
+      activeSemester: this.state.activeSemester,
       generatedSchedule: this.state.generatedSchedule,
       bestFitness: this.state.bestFitness,
       gaConfig: this.state.gaConfig
@@ -164,6 +189,13 @@ class MockDB {
     await new Promise(r => setTimeout(r, 200));
     this.state.gaConfig = config;
     this.save();
+  }
+  
+  async updateSessionSettings(session: string, semester: string): Promise<void> {
+      await new Promise(r => setTimeout(r, 100));
+      this.state.activeSession = session;
+      this.state.activeSemester = semester;
+      this.save();
   }
 
   async updateRoom(room: Room): Promise<void> {

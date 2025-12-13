@@ -1,7 +1,7 @@
 
 export const LEVELS = ["100", "200", "300", "400", "500", "600"];
 
-export const DEPARTMENTS = ["CS", "ENG", "MATH", "PHY", "BUS"];
+export const DEPARTMENTS = ["CS", "ENG", "MATH", "PHY", "BUS", "MED", "LAW"];
 
 // Light Mode Friendly Colors
 export const COLOR_MAP: Record<string, string> = {
@@ -10,5 +10,5 @@ export const COLOR_MAP: Record<string, string> = {
   "300": "bg-purple-50 border-purple-200 text-purple-700 hover:bg-purple-100",
   "400": "bg-orange-50 border-orange-200 text-orange-700 hover:bg-orange-100",
   "500": "bg-rose-50 border-rose-200 text-rose-700 hover:bg-rose-100",
-  "600": "bg-slate-100 border-slate-300 text-slate-700 hover:bg-slate-200",
+  "600": "bg-cyan-50 border-cyan-200 text-cyan-700 hover:bg-cyan-100",
 };

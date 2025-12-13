@@ -25,6 +25,8 @@ const App: React.FC = () => {
     lecturers: [],
     timeSlots: [],
     definedDepartments: [],
+    activeSession: "2023/2024",
+    activeSemester: "1",
     generatedSchedule: null,
     isGenerating: false,
     generationProgress: 0,

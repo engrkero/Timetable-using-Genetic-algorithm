@@ -1,8 +1,8 @@
 
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import { AppState, User, UserRole, Conflict } from '../types';
 import { COLOR_MAP, LEVELS } from '../constants';
-import { Filter, Clock, Calendar as CalendarIcon, AlertCircle, CheckCircle2, Download, AlertTriangle, AlertOctagon, UserX, Ban, Printer, X, GraduationCap, MapPin, User as UserIcon, FlaskConical } from 'lucide-react';
+import { Filter, Clock, Calendar as CalendarIcon, AlertCircle, CheckCircle2, Download, AlertTriangle, AlertOctagon, UserX, Ban, Printer, X, GraduationCap, MapPin, User as UserIcon, FlaskConical, Hexagon } from 'lucide-react';
 
 interface Props {
   data: AppState;
@@ -13,8 +13,15 @@ export const TimetableView: React.FC<Props> = ({ data, user }) => {
   const [filterLevel, setFilterLevel] = useState<string>('All');
   const [filterLecturer, setFilterLecturer] = useState<string>('All');
   const [filterDept, setFilterDept] = useState<string>('All');
-  const [filterSemester, setFilterSemester] = useState<string>('All');
+  const [filterSemester, setFilterSemester] = useState<string>(data.activeSemester || '1');
   const [selectedCourse, setSelectedCourse] = useState<any | null>(null);
+
+  // Auto-set semester based on global settings changes
+  useEffect(() => {
+    if (data.activeSemester) {
+        setFilterSemester(data.activeSemester);
+    }
+  }, [data.activeSemester]);
 
   const { generatedSchedule, courses, rooms, timeSlots, lecturers } = data;
 
@@ -195,6 +202,19 @@ export const TimetableView: React.FC<Props> = ({ data, user }) => {
           </div>
       )}
 
+      {/* Print Only Header */}
+      <div className="hidden print-block text-center mb-6">
+          <div className="flex items-center justify-center gap-2 mb-2">
+              <Hexagon size={30} className="text-indigo-600"/>
+              <h1 className="text-2xl font-bold text-slate-900">University Lecture Timetable</h1>
+          </div>
+          <p className="text-sm font-medium text-slate-600 uppercase tracking-widest mb-1">Session {data.activeSession} • Semester {filterSemester}</p>
+          <div className="flex justify-center gap-4 text-xs font-bold text-slate-500">
+              <span className="bg-slate-100 px-2 py-1 rounded">Dept: {filterDept}</span>
+              <span className="bg-slate-100 px-2 py-1 rounded">Level: {filterLevel}</span>
+          </div>
+      </div>
+
       {/* Filters Bar - Hidden when printing */}
       <div className="glass-panel p-4 rounded-2xl flex flex-col md:flex-row gap-4 items-center justify-between border border-slate-200 no-print filters-bar">
         <div className="flex flex-wrap gap-4 w-full md:w-auto">
@@ -301,8 +321,8 @@ export const TimetableView: React.FC<Props> = ({ data, user }) => {
         <div className="overflow-x-auto custom-scrollbar">
           <table className="w-full min-w-[800px] border-collapse">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50/80 print-header">
-                <th className="px-6 py-4 text-left text-xs font-bold text-slate-500 uppercase tracking-wider w-24 sticky left-0 z-10 bg-slate-50 border-r border-slate-200">
+              <tr className="border-b border-slate-200 bg-slate-50/80 print-header-bg">
+                <th className="px-6 py-4 text-left text-xs font-bold text-slate-500 uppercase tracking-wider w-24 sticky left-0 z-10 bg-slate-50 border-r border-slate-200 print-bg-white">
                     <div className="flex items-center gap-2">
                         <Clock size={14} /> Time
                     </div>
@@ -317,7 +337,7 @@ export const TimetableView: React.FC<Props> = ({ data, user }) => {
             <tbody className="divide-y divide-slate-100">
               {uniqueStartTimes.map(time => (
                 <tr key={time} className="hover:bg-slate-50/50 transition-colors">
-                  <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-slate-500 border-r border-slate-200 sticky left-0 z-10 bg-white">
+                  <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-slate-500 border-r border-slate-200 sticky left-0 z-10 bg-white print-bg-white">
                     {time}
                   </td>
                   {days.map(day => {
@@ -335,7 +355,9 @@ export const TimetableView: React.FC<Props> = ({ data, user }) => {
                                     onClick={() => setSelectedCourse(cls)}
                                     className={`relative p-3 rounded-xl border backdrop-blur-sm transition-transform hover:scale-[1.02] cursor-pointer shadow-sm
                                         ${getSeverityStyle(cls.geneConflicts)}
-                                        ${hasConflict ? 'border-transparent' : (COLOR_MAP[cls.course.level] || 'bg-slate-100 border-slate-200 text-slate-700')}`}
+                                        ${hasConflict ? 'border-transparent' : (COLOR_MAP[cls.course.level] || 'bg-slate-100 border-slate-200 text-slate-700')}
+                                        ${isLab && !hasConflict ? 'border-l-4 border-l-purple-400' : ''}
+                                    `}
                                      style={hasConflict ? { borderColor: 'transparent' } : {}}
                                 >
                                     {/* Conflict Overlay Background */}
@@ -353,7 +375,7 @@ export const TimetableView: React.FC<Props> = ({ data, user }) => {
                                         <div className="flex justify-between items-start mb-1">
                                             <span className="font-bold text-xs tracking-tight">{cls.course.code}</span>
                                             <div className="flex flex-col items-end">
-                                                <span className="text-[10px] uppercase font-bold opacity-70 border border-current px-1 rounded flex items-center gap-1">
+                                                <span className={`text-[10px] uppercase font-bold opacity-70 border border-current px-1 rounded flex items-center gap-1 ${isLab ? 'text-purple-700 bg-white/50' : ''}`}>
                                                     {isLab && <FlaskConical size={8} />}
                                                     {cls.course.level}
                                                 </span>
@@ -368,7 +390,7 @@ export const TimetableView: React.FC<Props> = ({ data, user }) => {
                                                 <span className="truncate">{cls.room.name}</span>
                                             </div>
                                              {isLab && (
-                                                <div className="text-[9px] uppercase tracking-wide font-bold opacity-70">Practical</div>
+                                                <div className="text-[9px] uppercase tracking-wide font-bold opacity-80 text-purple-700 bg-purple-100/50 w-fit px-1 rounded">Practical</div>
                                             )}
                                         </div>
                                     </div>

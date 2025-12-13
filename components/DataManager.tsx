@@ -3,7 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { AppState, Course, GaConfig, RoomType, Snapshot, Room, Lecturer } from '../types';
 import { db } from '../services/mockDb';
 import { LEVELS } from '../constants';
-import { Plus, Trash2, Play, Activity, AlertTriangle, CheckCircle, Cpu, Settings, Save, Archive, Clock, RotateCcw, Ban, User as UserIcon, Monitor, Upload, FileText, Pencil, X, AlertCircle, Building, FlaskConical } from 'lucide-react';
+import { Plus, Trash2, Play, Activity, AlertTriangle, CheckCircle, Cpu, Settings, Save, Archive, Clock, RotateCcw, Ban, User as UserIcon, Monitor, Upload, FileText, Pencil, X, AlertCircle, Building, FlaskConical, CalendarDays } from 'lucide-react';
 
 interface Props {
   data: AppState;
@@ -12,8 +12,12 @@ interface Props {
 }
 
 export const DataManager: React.FC<Props> = ({ data, onRefresh, onGenerate }) => {
-  const [activeTab, setActiveTab] = useState<'courses' | 'constraints' | 'snapshots' | 'departments'>('courses');
+  const [activeTab, setActiveTab] = useState<'courses' | 'constraints' | 'snapshots' | 'departments' | 'settings'>('courses');
   
+  // Session Settings
+  const [sessionName, setSessionName] = useState(data.activeSession);
+  const [currentSemester, setCurrentSemester] = useState(data.activeSemester);
+
   // Add Course State
   const [newCourse, setNewCourse] = useState<Partial<Course>>({
     code: '',
@@ -75,6 +79,12 @@ export const DataManager: React.FC<Props> = ({ data, onRefresh, onGenerate }) =>
   const handleDeleteSnapshot = async (id: string) => {
       await db.deleteSnapshot(id);
       loadSnapshots();
+  };
+  
+  const handleSaveSessionSettings = async () => {
+      await db.updateSessionSettings(sessionName, currentSemester);
+      onRefresh();
+      alert("Session settings updated. Student views will now default to this semester.");
   };
 
   const validateCourse = (course: Partial<Course>, isEdit: boolean = false): string | null => {
@@ -281,7 +291,7 @@ export const DataManager: React.FC<Props> = ({ data, onRefresh, onGenerate }) =>
   };
 
   const handleRemoveDepartment = async (name: string) => {
-      if (confirm(`Remove department ${name}?`)) {
+      if (confirm(`Remove department ${name}? This may affect existing courses.`)) {
           await db.removeDepartment(name);
           onRefresh();
       }
@@ -407,11 +417,12 @@ export const DataManager: React.FC<Props> = ({ data, onRefresh, onGenerate }) =>
       </div>
 
       {/* Navigation Tabs */}
-      <div className="flex space-x-1 bg-slate-200/50 p-1 rounded-xl w-fit">
+      <div className="flex space-x-1 bg-slate-200/50 p-1 rounded-xl w-fit flex-wrap">
         {[
             { id: 'courses', label: 'Courses', icon: Monitor },
             { id: 'departments', label: 'Departments', icon: Building },
             { id: 'constraints', label: 'Constraints', icon: Ban },
+            { id: 'settings', label: 'Session & Settings', icon: CalendarDays },
             { id: 'snapshots', label: 'Snapshots', icon: Archive }
         ].map((tab) => (
             <button
@@ -428,6 +439,50 @@ export const DataManager: React.FC<Props> = ({ data, onRefresh, onGenerate }) =>
             </button>
         ))}
       </div>
+
+      {/* Settings Tab (Session Management) */}
+      {activeTab === 'settings' && (
+          <div className="glass-panel p-6 rounded-2xl border border-slate-200 bg-white">
+              <h3 className="font-bold text-slate-800 mb-6 flex items-center gap-2">
+                  <CalendarDays size={20} className="text-indigo-600"/> Academic Session Management
+              </h3>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-2xl">
+                  <div>
+                      <label className="text-xs font-bold text-slate-400 uppercase mb-1 block">Current Academic Session</label>
+                      <input 
+                          type="text" 
+                          value={sessionName}
+                          onChange={(e) => setSessionName(e.target.value)}
+                          placeholder="e.g. 2024/2025"
+                          className="w-full px-4 py-3 border border-slate-200 rounded-xl"
+                      />
+                      <p className="text-xs text-slate-400 mt-1">Displayed on printed timetables.</p>
+                  </div>
+                  <div>
+                      <label className="text-xs font-bold text-slate-400 uppercase mb-1 block">Active Semester</label>
+                      <select 
+                          value={currentSemester}
+                          onChange={(e) => setCurrentSemester(e.target.value)}
+                          className="w-full px-4 py-3 border border-slate-200 rounded-xl bg-white"
+                      >
+                          <option value="1">First Semester</option>
+                          <option value="2">Second Semester</option>
+                      </select>
+                      <p className="text-xs text-slate-400 mt-1">Default view for students.</p>
+                  </div>
+              </div>
+
+              <div className="mt-6 pt-6 border-t border-slate-100">
+                  <button 
+                    onClick={handleSaveSessionSettings}
+                    className="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-xl font-bold transition-all shadow-md"
+                  >
+                      Save Global Settings
+                  </button>
+              </div>
+          </div>
+      )}
 
       {/* Departments Tab */}
       {activeTab === 'departments' && (

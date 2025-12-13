@@ -96,6 +96,8 @@ export interface AppState {
   lecturers: Lecturer[];
   timeSlots: TimeSlot[];
   definedDepartments: string[];
+  activeSession: string; // e.g., "2023/2024"
+  activeSemester: string; // "1" or "2"
   generatedSchedule: Schedule | null;
   isGenerating: boolean;
   generationProgress: number;

@@ -53,6 +53,10 @@
         border: 1px solid rgba(255, 255, 255, 0.8);
         box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
       }
+      
+      .print-block {
+          display: none;
+      }
 
       /* Print Styles */
       @media print {
@@ -69,11 +73,15 @@
         .no-print {
           display: none !important;
         }
+        .print-block {
+            display: block !important;
+        }
         .glass-panel {
           background: none !important;
           border: none !important;
           box-shadow: none !important;
           backdrop-filter: none !important;
+          padding: 0 !important;
         }
         aside, .filters-bar, button, select, .print-hide, .fixed, .z-50 {
           display: none !important;
@@ -100,12 +108,19 @@
         .print-border-none {
             border: none !important;
         }
+        .print-bg-white {
+            background-color: white !important;
+        }
+        .print-header-bg {
+            background-color: #f8fafc !important;
+        }
         /* Force background colors */
         .bg-blue-50 { background-color: #eff6ff !important; }
         .bg-emerald-50 { background-color: #ecfdf5 !important; }
         .bg-purple-50 { background-color: #faf5ff !important; }
         .bg-orange-50 { background-color: #fff7ed !important; }
         .bg-rose-50 { background-color: #fff1f2 !important; }
+        .bg-cyan-50 { background-color: #ecfeff !important; }
         .bg-slate-100 { background-color: #f1f5f9 !important; }
         .bg-white { background-color: #ffffff !important; }
       }
